@@ -1,0 +1,207 @@
+{
+	"info": {
+		"_postman_id": "smart-travel-platform-001",
+		"name": "Smart Travel Platform",
+		"description": "API collection for Smart Travel Booking Platform microservices",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "User Service",
+			"item": [
+				{
+					"name": "Get User by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8081/api/users/1",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8081",
+							"path": ["api", "users", "1"]
+						}
+					}
+				},
+				{
+					"name": "Check User Exists",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8081/api/users/1/exists",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8081",
+							"path": ["api", "users", "1", "exists"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Flight Service",
+			"item": [
+				{
+					"name": "Check Flight Availability",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8082/api/flights/1/availability",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8082",
+							"path": ["api", "flights", "1", "availability"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Hotel Service",
+			"item": [
+				{
+					"name": "Check Hotel Availability",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8083/api/hotels/1/availability",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8083",
+							"path": ["api", "hotels", "1", "availability"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Payment Service",
+			"item": [
+				{
+					"name": "Process Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bookingId\": 1,\n  \"amount\": 650.00,\n  \"paymentMethod\": \"CREDIT_CARD\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8084/api/payments/process",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8084",
+							"path": ["api", "payments", "process"]
+						},
+						"description": "Processes a payment for a booking. Payment is saved to the database.\n\n**Response Example:**\n```json\n{\n  \"paymentId\": \"uuid-string\",\n  \"bookingId\": 1,\n  \"amount\": 650.00,\n  \"status\": \"SUCCESS\",\n  \"paymentDate\": \"2025-12-06T18:00:00\"\n}\n```"
+					}
+				}
+			]
+		},
+		{
+			"name": "Notification Service",
+			"item": [
+				{
+					"name": "Send Notification",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": 1,\n  \"message\": \"Your booking has been confirmed. Booking ID: 1\",\n  \"type\": \"BOOKING_CONFIRMATION\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8085/api/notifications/send",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8085",
+							"path": ["api", "notifications", "send"]
+						},
+						"description": "Sends a notification to a user. Notification is saved to the database.\n\n**Response Example:**\n```json\n{\n  \"notificationId\": \"uuid-string\",\n  \"userId\": 1,\n  \"message\": \"Your booking has been confirmed. Booking ID: 1\",\n  \"type\": \"BOOKING_CONFIRMATION\",\n  \"status\": \"SENT\",\n  \"sentAt\": \"2025-12-06T18:00:00\"\n}\n```"
+					}
+				}
+			]
+		},
+		{
+			"name": "Booking Service",
+			"item": [
+				{
+					"name": "Create Booking",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": 1,\n  \"flightId\": 1,\n  \"hotelId\": 1,\n  \"travelDate\": \"2025-01-10\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8086/api/bookings",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8086",
+							"path": ["api", "bookings"]
+						},
+						"description": "Creates a new booking. This orchestrates the full booking flow:\n1. Validates user (WebClient)\n2. Checks flight availability (Feign Client)\n3. Checks hotel availability (Feign Client)\n4. Creates booking as PENDING\n5. Processes payment (WebClient)\n6. Sends notification (WebClient)\n7. Updates booking to CONFIRMED\n\n**Response Example:**\n```json\n{\n  \"id\": 1,\n  \"userId\": 1,\n  \"flightId\": 1,\n  \"hotelId\": 1,\n  \"travelDate\": \"2025-01-10\",\n  \"totalCost\": 650.00,\n  \"status\": \"CONFIRMED\",\n  \"createdAt\": \"2025-12-06T18:00:00\",\n  \"updatedAt\": \"2025-12-06T18:00:05\"\n}\n```"
+					}
+				},
+				{
+					"name": "Get Booking by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8086/api/bookings/1",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8086",
+							"path": ["api", "bookings", "1"]
+						}
+					}
+				},
+				{
+					"name": "Update Booking Status",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8086/api/bookings/1/status",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8086",
+							"path": ["api", "bookings", "1", "status"]
+						},
+						"description": "Updates the booking status. Returns a success message with booking ID and new status.\n\n**Response Example:**\n```json\n{\n  \"message\": \"Booking status updated successfully\",\n  \"bookingId\": 1,\n  \"status\": \"CONFIRMED\"\n}\n```"
+					}
+				}
+			]
+		}
+	]
+}
+
